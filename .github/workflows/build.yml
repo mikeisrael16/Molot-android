@@ -28,17 +28,17 @@ jobs:
 
       - name: Restore upload keystore
         env:
-          KS: ${{ secrets.KEYSTORE_BASE64 }}
+          PW: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$KS" ]; then echo "$KS" | base64 -d > $RUNNER_TEMP/upload.jks; echo "Upload key restored"; else echo "::warning::KEYSTORE_BASE64 secret is not set: building with the debug key (APK for testing only, not for Google Play)"; fi
+          if [ -n "$PW" ]; then openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/upload.jks.enc -out $RUNNER_TEMP/upload.jks -pass env:PW && echo "Upload key restored"; else echo "::warning::KEYSTORE_PASSWORD secret is not set: building with the debug key (APK for testing only, not for Google Play)"; fi
 
       - name: Build signed AAB and APK
         working-directory: android
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/upload.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: molot
+          KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew bundleRelease assembleRelease -PversionCode=${{ github.run_number }} ${{ vars.ADMOB_APP_ID && format('-PadmobAppId={0}', vars.ADMOB_APP_ID) || '' }}
