@@ -17,11 +17,12 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    def ksPath = System.getenv("KEYSTORE_FILE")
+    def hasKs = ksPath != null && file(ksPath).exists() && file(ksPath).length() > 0 && System.getenv("KEYSTORE_PASSWORD")
     signingConfigs {
         release {
-            def ks = System.getenv("KEYSTORE_FILE")
-            if (ks != null && file(ks).exists()) {
-                storeFile file(ks)
+            if (hasKs) {
+                storeFile file(ksPath)
                 storePassword System.getenv("KEYSTORE_PASSWORD")
                 keyAlias System.getenv("KEY_ALIAS")
                 keyPassword System.getenv("KEY_PASSWORD")
@@ -30,7 +31,8 @@ android {
     }
     buildTypes {
         release {
-            if (System.getenv("KEYSTORE_FILE") != null) { signingConfig signingConfigs.release }
+            // without the upload key (secrets not set yet) the build is signed with the debug key: fine for sideloading, not for Google Play
+            signingConfig hasKs ? signingConfigs.release : signingConfigs.debug
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
