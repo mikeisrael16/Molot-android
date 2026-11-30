@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Molot</string>
+    <string name="title_activity_main">Molot</string>
+    <string name="package_name">com.mikhailgamestudio.molot</string>
+    <string name="custom_url_scheme">com.mikhailgamestudio.molot</string>
+</resources>
