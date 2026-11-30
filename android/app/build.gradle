@@ -1,5 +1,8 @@
 apply plugin: 'com.android.application'
 
+def vcode = (project.findProperty("versionCode") ?: "1").toString().toInteger()
+def admobId = (project.findProperty("admobAppId") ?: "ca-app-pub-3940256099942544~3347511713").toString()
+
 android {
     namespace = "com.mikhailgamestudio.molot"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,9 +10,9 @@ android {
         applicationId "com.mikhailgamestudio.molot"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode (project.findProperty("versionCode") ?: "1").toInteger()
-        versionName "0.9." + (project.findProperty("versionCode") ?: "1")
-        manifestPlaceholders = [admobAppId: (project.findProperty("admobAppId") ?: "ca-app-pub-3940256099942544~3347511713")]
+        versionCode vcode
+        versionName "0.9." + vcode
+        manifestPlaceholders = [admobAppId: admobId]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
